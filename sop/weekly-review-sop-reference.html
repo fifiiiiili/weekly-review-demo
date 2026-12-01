@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>周报模块 · 详细指标与分析参考</title>
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #697386;
+    --line: #e6eaf0;
+    --panel: #ffffff;
+    --bg: #f5f7fb;
+    --blue: #3157d5;
+    --blue-2: #eaf0ff;
+    --teal: #0d9488;
+    --teal-2: #e6fffb;
+    --orange: #d97706;
+    --orange-2: #fff7e7;
+    --red: #c24152;
+    --red-2: #fff1f2;
+    --green: #15803d;
+    --green-2: #edfdf2;
+    --shadow: 0 12px 32px rgba(39, 54, 90, .08);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+  a { color: var(--blue); text-decoration: none; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .page { max-width: 1260px; margin: 0 auto; padding: 28px 24px 80px; }
+  .hero { position: relative; overflow: hidden; padding: 42px 44px 38px; border-radius: 28px; color: #fff; background: linear-gradient(130deg, #182a63 0%, #3157d5 62%, #48a3cf 100%); box-shadow: 0 18px 40px rgba(40, 69, 160, .2); }
+  .hero:after { content: ""; position: absolute; width: 340px; height: 340px; right: -110px; top: -160px; border: 38px solid rgba(255,255,255,.10); border-radius: 50%; }
+  .eyebrow { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.32); border-radius: 999px; color: #e9f0ff; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  h1, h2, h3, p { margin: 0; }
+  .hero h1 { position: relative; z-index: 1; max-width: 800px; margin-top: 16px; font-size: clamp(30px, 5vw, 54px); line-height: 1.12; letter-spacing: -.04em; }
+  .hero-lead { position: relative; z-index: 1; max-width: 760px; margin-top: 18px; color: #e8eeff; font-size: 17px; }
+  .hero-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .hero-meta span { padding: 7px 11px; border-radius: 9px; background: rgba(255,255,255,.15); color: #f5f8ff; font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 28px; }
+  .toc { position: sticky; top: 18px; padding: 18px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.82); box-shadow: 0 8px 22px rgba(40, 54, 90, .05); }
+  .toc-title { padding: 0 10px 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  .toc a { display: block; padding: 8px 10px; border-radius: 9px; color: #556174; font-size: 13px; }
+  .toc a:hover, .toc a.active { background: var(--blue-2); color: var(--blue); }
+  .content { min-width: 0; }
+  .section { margin-bottom: 30px; padding: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+  .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .section-kicker { margin-bottom: 4px; color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .section h2 { font-size: 25px; letter-spacing: -.025em; }
+  .section h3 { font-size: 17px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .tag.blue { color: #2b4fc5; background: var(--blue-2); }
+  .tag.green { color: var(--green); background: var(--green-2); }
+  .tag.orange { color: #a15e00; background: var(--orange-2); }
+  .tag.red { color: var(--red); background: var(--red-2); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .info-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; }
+  .info-card .icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--blue); background: var(--blue-2); font-weight: 800; }
+  .info-card h3 { margin-top: 12px; }
+  .info-card p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .flow { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 0; margin-top: 20px; }
+  .flow-step { position: relative; min-height: 126px; padding: 15px 12px 12px; border-top: 3px solid #dbe3f7; }
+  .flow-step:after { content: "›"; position: absolute; right: -8px; top: 38px; color: #99a7c7; font-size: 26px; font-weight: 700; }
+  .flow-step:last-child:after { display: none; }
+  .flow-step.active { border-top-color: var(--blue); }
+  .flow-no { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--blue); font-size: 13px; font-weight: 800; }
+  .flow-step h3 { margin-top: 11px; font-size: 14px; }
+  .flow-step p { margin-top: 3px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .rule-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rule-list li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border-radius: 12px; background: #fafbfe; }
+  .rule-list b { color: var(--blue); }
+  .rule-list span { font-size: 14px; }
+  .walkthrough { display: block; }
+  .step-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 20px; }
+  .step-btn { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; border: 1px solid transparent; border-radius: 11px; color: #58647a; background: transparent; text-align: left; }
+  .step-btn:hover { background: #f4f6fb; }
+  .step-btn.active { border-color: #cbd7ff; color: var(--blue); background: var(--blue-2); }
+  .step-btn .num { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: #e9edf4; font-size: 12px; font-weight: 800; }
+  .step-btn.active .num { color: #fff; background: var(--blue); }
+  .step-btn strong { display: block; font-size: 13px; line-height: 1.3; }
+  .step-btn small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  .step-panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .step-panel-head h3 { font-size: 20px; }
+  .screen { position: relative; overflow: hidden; min-height: 344px; border: 1px solid #d9dfeb; border-radius: 14px; background: #f7f9fc; box-shadow: inset 0 0 0 5px #eef1f7; }
+  .appbar { height: 43px; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #fff; background: #1d2b57; font-size: 12px; }
+  .appdot { width: 10px; height: 10px; border-radius: 50%; background: #6fe1c8; box-shadow: 16px 0 #f6c76f, 32px 0 #ef8d9b; }
+  .appbar strong { margin-left: 34px; font-size: 13px; }
+  .appbody { display: grid; grid-template-columns: 150px 1fr; min-height: 300px; }
+  .sidenav { padding: 16px 10px; border-right: 1px solid #e5e9f0; background: #fff; }
+  .side-label { margin: 10px 8px; color: #9aa4b5; font-size: 10px; letter-spacing: .08em; }
+  .side-item { margin: 4px 0; padding: 8px 9px; border-radius: 7px; color: #637087; font-size: 11px; }
+  .side-item.on { color: var(--blue); background: #eaf0ff; font-weight: 700; }
+  .mock-main { padding: 18px; }
+  .mock-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .mock-title strong { font-size: 17px; }
+  .mock-title span { color: #7e8a9e; font-size: 10px; }
+  .mock-toolbar { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .mock-control { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 8px; border: 1px solid #d9dfeb; border-radius: 6px; color: #4b5870; background: #fff; font-size: 10px; }
+  .mock-control.selected { border-color: #91a8ff; color: #2d50c8; background: #edf2ff; }
+  .mock-control.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+  .mock-note { margin-top: 12px; padding: 10px; border: 1px solid #cce4ff; border-radius: 8px; color: #45617e; background: #eef7ff; font-size: 10px; }
+  .mock-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 13px; }
+  .mock-card { min-height: 71px; padding: 10px; border: 1px solid #e1e6ef; border-radius: 8px; background: #fff; }
+  .mock-card small { display: block; color: #8490a2; font-size: 9px; }
+  .mock-card b { display: block; margin-top: 6px; font-size: 16px; }
+  .mock-card .up { color: var(--green); }
+  .mock-table { margin-top: 13px; border: 1px solid #e1e6ef; border-radius: 8px; background: #fff; overflow: hidden; }
+  .mock-row { display: grid; grid-template-columns: 1.5fr .8fr .8fr .8fr; gap: 5px; padding: 8px 10px; border-bottom: 1px solid #eef1f5; color: #5b687d; font-size: 9px; }
+  .mock-row:last-child { border-bottom: 0; }
+  .mock-row.header { color: #8b95a5; background: #fafbfd; font-size: 8px; }
+  .callout { position: absolute; z-index: 4; display: flex; align-items: center; gap: 6px; padding: 4px 7px; border: 1px solid #e25b66; border-radius: 7px; color: #a62938; background: #fff7f7; box-shadow: 0 4px 10px rgba(194,65,82,.15); font-size: 10px; font-weight: 700; }
+  .callout .bubble { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #e25b66; font-size: 10px; }
+  .arrow { position: absolute; z-index: 3; width: 86px; height: 34px; pointer-events: none; }
+  .arrow path { fill: none; stroke: #e25b66; stroke-width: 2.2; stroke-linecap: round; marker-end: url(#arrowhead); }
+  .screen-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 11px; }
+  .screen-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; background: #e25b66; vertical-align: -1px; }
+  .step-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+  .copy-block { padding: 14px; border-radius: 12px; background: #fafbfe; }
+  .copy-block h4 { margin: 0 0 6px; font-size: 13px; }
+  .copy-block p, .copy-block li { color: #59667a; font-size: 13px; }
+  .copy-block ul { margin: 0; padding-left: 18px; }
+  .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 16px; }
+  .check-item { display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px; border: 1px solid #edf0f5; border-radius: 11px; background: #fcfdff; }
+  .check-item input { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--blue); }
+  .check-item label { font-size: 13px; }
+  .check-item input:checked + label { color: #748095; text-decoration: line-through; }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .progress { flex: 1; height: 8px; overflow: hidden; border-radius: 999px; background: #e7ebf2; }
+  .progress > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3157d5, #43a7c9); transition: width .25s ease; }
+  .progress-wrap strong { min-width: 38px; color: var(--blue); font-size: 13px; text-align: right; }
+  .btn { padding: 7px 11px; border: 1px solid #d7deea; border-radius: 8px; color: #526078; background: #fff; font-size: 12px; }
+  .btn:hover { border-color: #9fb1e7; color: var(--blue); }
+  .btn.primary { border-color: var(--blue); color: #fff; background: var(--blue); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 12px 10px; border-bottom: 1px solid #edf0f5; text-align: left; vertical-align: top; }
+  th { color: #6f7b8e; background: #fafbfd; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  .notice { display: flex; gap: 11px; margin-top: 16px; padding: 13px 15px; border-radius: 11px; font-size: 13px; }
+  .notice.blue { color: #3b5b87; background: #eef6ff; }
+  .notice.orange { color: #8b5a14; background: var(--orange-2); }
+  .notice.red { color: #963647; background: var(--red-2); }
+  .notice strong { flex: 0 0 auto; }
+  .point { position: relative; outline: 2px solid #e25b66; outline-offset: 2px; margin-bottom: 37px; overflow: visible; }
+  .point::after { content: "↑ " attr(data-note); position: absolute; top: calc(100% + 6px); left: 0; white-space: nowrap; color: #ad3442; background: #fff1f2; padding: 3px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1.5; }
+  .action-steps { padding-left: 22px; font-size: 14px; } .action-steps li { padding-bottom: 9px; }
+  .action-example { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding: 16px; border-radius: 12px; background: #f5f7fc; font-size: 13px; }
+  .action-example span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .export-guide { margin-top: 20px; } .export-guide h3 { margin-bottom: 12px; }
+  .hero-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 22px; }
+  .hero-actions a { padding: 8px 15px; border-radius: 9px; color: #233b88; background: #fff; font-weight: 700; font-size: 14px; }
+  .hero-actions span { font-size: 12px; color: #e8eeff; }
+  .footer { padding: 0 10px; color: #8993a5; font-size: 12px; text-align: center; }
+  .print-only { display: none; }
+  .module-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px; }
+  .module-jumps a { padding: 6px 11px; border: 1px solid #dce4f5; border-radius: 8px; background: #f7f9ff; font-size: 13px; }
+  .module-lesson { margin-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
+  .module-lesson summary { display: flex; align-items: flex-start; gap: 12px; padding: 21px 0; cursor: pointer; list-style: none; }
+  .module-lesson summary::-webkit-details-marker { display: none; }
+  .module-lesson summary::after { content: '＋'; margin-left: auto; color: var(--blue); font-size: 20px; }
+  .module-lesson[open] summary::after { content: '−'; }
+  .lesson-number { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; background: var(--blue-2); color: var(--blue); border-radius: 10px; font-weight: 800; font-size: 13px; }
+  .module-lesson summary h3 { font-size: 20px; line-height: 1.5; }
+  .module-lesson summary p { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .lesson-route { margin-bottom: 14px; color: #536581; font-size: 12px; }
+  .lesson-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; align-items: start; }
+  .lesson-layout > *, .lesson-bottom > * { min-width: 0; }
+  .lesson-steps { padding: 0; margin: 0; list-style: none; counter-reset: operation; }
+  .lesson-steps li { position: relative; padding: 0 0 14px 30px; font-size: 13px; color: #546176; }
+  .lesson-steps li::before { counter-increment: operation; content: counter(operation); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #eef2ff; color: var(--blue); font-size: 11px; font-weight: 700; }
+  .lesson-steps strong { color: var(--ink); }
+  .lesson-figure { margin: 0; padding: 14px; background: #f7f9fd; border: 1px solid #e0e6f1; border-radius: 12px; font-size: 12px; }
+  .lesson-figure figcaption { margin-top: 12px; padding-top: 9px; border-top: 1px solid #e0e6f1; color: #718096; font-size: 11px; }
+  .diagram-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; }
+  .diagram-head > span { color: var(--muted); font-size: 11px; font-weight: 400; }
+  .diagram-controls { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .diagram-controls span { padding: 4px 7px; border: 1px solid #d8dfec; border-radius: 5px; background: white; color: #59677f; font-size: 11px; }
+  .diagram-controls .picked { color: var(--blue); border-color: #99afea; background: var(--blue-2); }
+  .diagram-focus { outline: 1px solid #db5a68; outline-offset: 2px; }
+  .diagram-cue { margin: 8px 0 12px; color: #ad3442; font-size: 11px; font-weight: 700; }
+  .diagram-cue:last-of-type { margin-bottom: 0; }
+  .diagram-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 10px 0; }
+  .diagram-metrics div { background: white; border-radius: 7px; padding: 9px; }
+  .diagram-metrics span { display: block; color: var(--muted); font-size: 11px; }
+  .diagram-metrics b { display: block; color: #263b67; font-size: 17px; }
+  .diagram-record { margin: 8px 0; padding: 10px; background: white; border: 1px solid #e3e8f1; border-radius: 7px; overflow-wrap: anywhere; }
+  .diagram-record p { margin-top: 5px; color: #65748a; font-size: 11px; }
+  .diagram-record.indent { margin-left: 14px; }
+  .diagram-record.deep { margin-left: 28px; }
+  .diagram-table { table-layout: fixed; font-size: 11px; margin-top: 8px; }
+  .diagram-table th, .diagram-table td { padding: 7px 5px; overflow-wrap: anywhere; }
+  .diagram-table th { background: #edf1f8; font-size: 10px; }
+  .diagram-table tr.focus-row { background: #eaf0ff; }
+  .diagram-bars { display: grid; gap: 10px; margin: 12px 0; }
+  .diagram-bars > div { display: grid; grid-template-columns: 58px minmax(0,1fr) 38px; gap: 7px; align-items: center; font-size: 11px; }
+  .diagram-bars i { height: 10px; display: block; background: #5f80df; border-radius: 2px; }
+  .diagram-bars .secondary { background: #b1c1eb; }
+  .lesson-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 15px 0 4px; }
+  .reading-note { padding: 14px; border-radius: 11px; background: #f7f9fc; }
+  .reading-note h4 { font-size: 13px; margin: 0 0 7px; }
+  .reading-note p, .reading-note li { font-size: 13px; color: #59677d; }
+  .reading-note ul { margin: 0; padding-left: 17px; }
+  .report-example { padding: 14px; background: #edf5ff; border-radius: 11px; }
+  .report-example h4 { color: #315286; font-size: 13px; margin: 0 0 7px; }
+  .report-example p { color: #415c80; font-size: 13px; }
+  .lesson-warning { font-size: 12px; color: #906320; padding: 10px 0 7px; }
+  .lesson-data, .lesson-analysis { margin: 20px 0 24px; }
+  .lesson-data h4, .lesson-analysis > h4, .metric-library > h3 { font-size: 16px; margin: 0 0 10px; }
+  .data-table { table-layout: fixed; font-size: 13px; }
+  .data-table th:first-child { width: 18%; }
+  .data-table th:nth-child(2) { width: 43%; }
+  .data-table td { vertical-align: top; overflow-wrap: anywhere; }
+  .data-table td:first-child { color: #315286; font-weight: 700; }
+  .analysis-grid, .metric-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .analysis-card { padding: 17px; border: 1px solid #dce5f4; border-radius: 12px; background: #fbfcff; min-width: 0; }
+  .analysis-card h5 { font-size: 14px; color: #233c70; margin: 0 0 9px; }
+  .analysis-card p { margin: 7px 0 0; font-size: 13px; color: #546176; }
+  .analysis-card b { color: #334765; }
+  .data-note { color: #65748a; font-size: 12px; margin: 8px 0; }
+  .metric-library { margin-top: 30px; padding-top: 24px; border-top: 2px solid #e5ebf7; scroll-margin-top: 20px; }
+  .metric-groups details { padding: 14px; background: #f5f8fd; border: 1px solid #e0e6f1; border-radius: 10px; min-width: 0; }
+  .metric-groups summary { font-size: 14px; font-weight: 700; cursor: pointer; color: #315286; }
+  .metric-groups p { margin: 9px 0 0; color: #546176; font-size: 13px; }
+  .analysis-chain { margin-top: 22px; border-left: 3px solid var(--blue); padding: 16px 18px; background: #eef4ff; }
+  .analysis-chain h4 { font-size: 15px; margin: 0 0 8px; }
+  .analysis-chain p { font-size: 13px; color: #415c80; margin: 7px 0 0; }
+  @media (max-width: 760px) { .analysis-grid, .metric-groups { grid-template-columns: 1fr; } .data-table thead { display: none; } .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: auto; } .data-table tr { padding: 10px 0; border-bottom: 1px solid var(--line); } .data-table td { padding: 5px 8px; border: 0; } .data-table td[data-label]::before { content: attr(data-label) '：'; font-weight: 700; color: #536581; } }
+  @media print { .analysis-grid, .metric-groups { grid-template-columns: 1fr; } .analysis-card, .data-table tr { break-inside: avoid; } }
+  @media (max-width: 1100px) { .lesson-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .lesson-bottom { grid-template-columns: 1fr; } .module-lesson summary h3 { font-size: 18px; } }
+  @media print { .module-lesson { break-inside: auto; } .module-lesson summary { break-after: avoid; } .lesson-layout, .lesson-bottom { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) { .flow { grid-template-columns: repeat(3, minmax(110px,1fr)); row-gap: 4px; } .flow-step:nth-child(3):after { display: none; } }
+  @media (max-width: 760px) { .page { padding: 14px 12px 48px; } .hero { padding: 30px 24px; border-radius: 22px; } .layout { display: block; } .toc { position: static; display: flex; gap: 5px; overflow-x: auto; margin-bottom: 16px; padding: 8px; } .toc-title { display: none; } .toc a { flex: 0 0 auto; white-space: nowrap; } .section { padding: 21px 17px; } .grid-3, .check-grid { grid-template-columns: 1fr; } .walkthrough { grid-template-columns: 1fr; } .step-nav { grid-template-columns: repeat(3, minmax(0,1fr)); display: grid; } .step-btn { min-height: 64px; } .step-btn small { display: none; } .step-panel-head { align-items: flex-start; flex-direction: column; } .appbody { grid-template-columns: 104px 1fr; } .sidenav { padding: 10px 6px; } .side-item { font-size: 9px; } .mock-main { padding: 12px; } .mock-grid { grid-template-columns: 1fr 1fr; } .callout { font-size: 9px; } .step-copy { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .section-head { flex-wrap: wrap; } .appbody { grid-template-columns: 1fr; } .sidenav { display: none; } .appbar { font-size: 9px; padding: 0 10px; gap: 6px; } .appbar strong { margin-left: 24px; } .mock-title { flex-wrap: wrap; } .callout, .arrow { display: none; } .action-example { grid-template-columns: 1fr; } .flow { grid-template-columns: repeat(2, minmax(110px,1fr)); } .flow-step:nth-child(2):after, .flow-step:nth-child(4):after, .flow-step:nth-child(6):after { display: none; } .screen { min-height: 380px; } .mock-table { font-size: 8px; } .callout { max-width: 116px; } }
+  @media print { body { background: #fff; } .page { max-width: none; padding: 0; } .hero { box-shadow: none; } .layout { display: block; } .toc, .btn, .step-nav, .print-hide { display: none !important; } .section { break-inside: avoid; box-shadow: none; } .step-panel { display: block !important; break-inside: avoid; margin-top: 22px; } .print-only { display: block; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">UA Workbench · SOP</div>
+    <h1>Weekly Review / 周报模块<br>从取数到周报输出</h1>
+    <p class="hero-lead">一套给投放同学的可执行流程：先锁定周期与归因口径，再看全项目或单游戏数据，最后生成带证据的周报并留档。</p>
+    <div class="hero-meta"><span>适用入口：/tt/weekly-review</span><span>建议频率：每周一次</span><span>输出：飞书富文本 / PNG 长图</span><span>2026-11-30 · 本地源码版</span></div>
+  <div class="hero-actions"><a href="https://ua-svr-prod.lilithgames.com/tt/weekly-review?view=portfolio" target="_blank" rel="noopener noreferrer">打开工作台周报 ↗</a><span>需要公司网络及工作台登录</span></div></header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="SOP 目录">
+      <div class="toc-title">ON THIS PAGE</div>
+      <a href="#start">1 · 开始前</a>
+      <a href="#rules">2 · 先记口径</a>
+      <a href="#walkthrough">3 · 按图操作</a>
+      <a href="#modules">4 · 逐模块教程</a><a href="#actions">5 · 背景、Action 与输出</a><a href="#exceptions">6 · 异常处理</a>
+      <a href="#checklist">7 · 交付检查</a>
+    </nav>
+
+    <main class="content">
+      <section class="section" id="start">
+        <div class="section-head"><div><div class="section-kicker">01 · Start here</div><h2>先把任务边界定清楚</h2></div><span class="tag blue">周会前使用</span></div>
+        <div class="grid-3">
+          <article class="info-card"><div class="icon">A</div><h3>确认复盘对象</h3><p>先用全项目总结找重点项目；点击游戏名称进入分游戏复盘，再定位 Campaign、地区、素材与行动。</p></article>
+          <article class="info-card"><div class="icon">B</div><h3>确认周次</h3><p>默认选择上一个自然周。若要复盘特殊活动，再切到“日期范围”，并在周报标题中写清区间。</p></article>
+          <article class="info-card"><div class="icon">C</div><h3>确认输出人群</h3><p>团队周会优先复制富文本；需要留档或跨工具查看时，再导出完整 PNG 长图。</p></article>
+        </div>
+        <div class="flow" aria-label="周报工作流">
+          <div class="flow-step active"><div class="flow-no">1</div><h3>进入模块</h3><p>TT → Weekly Review</p></div>
+          <div class="flow-step"><div class="flow-no">2</div><h3>锁定周期</h3><p>自然周 / 日期范围</p></div>
+          <div class="flow-step"><div class="flow-no">3</div><h3>检查口径</h3><p>Android + iOS SKAN</p></div>
+          <div class="flow-step"><div class="flow-no">4</div><h3>看数据</h3><p>总览到素材</p></div>
+          <div class="flow-step"><div class="flow-no">5</div><h3>生成输出</h3><p>结论 + 证据 + Action</p></div>
+          <div class="flow-step"><div class="flow-no">6</div><h3>交付与回看</h3><p>先导出，再回看</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="rules">
+        <div class="section-head"><div><div class="section-kicker">02 · Caliber</div><h2>先记住这 4 条口径</h2></div><span class="tag orange">避免把不同口径混在一起</span></div>
+        <ul class="rule-list">
+          <li><b>01</b><span><strong>自然周默认是 Android / DAP 周一至周日。</strong>选择一次周次即可，页面会同步显示对应的 iOS SKAN 周期。</span></li>
+          <li><b>02</b><span><strong>正式周报默认使用“周报口径（默认）”。</strong>iOS SKAN 按上周六至周五取数；“同周期对照”只适合临时比较，不作为正式周报口径。</span></li>
+          <li><b>03</b><span><strong>Android 与 iOS 的核心指标来源不同。</strong>Android 看 DAP ROI7；iOS 看 SKAN ROI。不要把两个数直接横向当成同一指标。</span></li>
+          <li><b>04</b><span><strong>数据结论和行动建议要分开。</strong>“已记录 Action”来自人工填写的条目，并不证明账户操作已经执行；“建议关注项”也需要投手确认。</span></li>
+        </ul>
+        <div class="notice orange"><strong>成熟度</strong><span>自然周结束不代表 ROI7 已回满。查看地区表的“未完整 / 完整性待核实”提示；pROI7 是预估，需明确标注。缺数显示“—”时不能当成 0；iOS 的 ROI、ROI 修正版与 ROI 修正 GAP 分开阅读。</span></div>
+        <div class="notice blue"><strong>小提示</strong><span>如果只想看 Android 与 iOS 的同一自然日期，切换到“同周期对照”；完成临时检查后，切回“周报口径（默认）”再生成正式周报。</span></div>
+      </section>
+
+      <section class="section" id="walkthrough">
+        <div class="section-head"><div><div class="section-kicker">03 · Walkthrough</div><h2>按图操作：6 步完成一份周报</h2><p class="muted small">以下为简化操作示意图，非线上截图；图中日期、金额和比例均为演示值。红色箭头及编号指向本步关注位置。</p></div><button class="btn primary print-hide" onclick="window.print()">打印 / 保存 PDF</button></div>
+        <div class="walkthrough">
+          <div class="step-nav" role="tablist" aria-label="操作步骤">
+            <button class="step-btn active" data-step="1" role="tab" aria-selected="true" aria-controls="panel-1" id="step-1"><span class="num">1</span><span><strong>进入模块</strong><small>找到 Weekly Review</small></span></button>
+            <button class="step-btn" data-step="2" role="tab" aria-selected="false" aria-controls="panel-2" id="step-2"><span class="num">2</span><span><strong>选择周期</strong><small>锁定周次</small></span></button>
+            <button class="step-btn" data-step="3" role="tab" aria-selected="false" aria-controls="panel-3" id="step-3"><span class="num">3</span><span><strong>确认取数</strong><small>看 SKAN 口径</small></span></button>
+            <button class="step-btn" data-step="4" role="tab" aria-selected="false" aria-controls="panel-4" id="step-4"><span class="num">4</span><span><strong>分析数据</strong><small>从总览到素材</small></span></button>
+            <button class="step-btn" data-step="5" role="tab" aria-selected="false" aria-controls="panel-5" id="step-5"><span class="num">5</span><span><strong>生成周报</strong><small>复制或导出</small></span></button>
+            <button class="step-btn" data-step="6" role="tab" aria-selected="false" aria-controls="panel-6" id="step-6"><span class="num">6</span><span><strong>查看存档</strong><small>回看历史周次</small></span></button>
+          </div>
+          <div class="step-content">
+            <article class="step-panel active" data-panel="1" id="panel-1" role="tabpanel" aria-labelledby="step-1"><div class="step-panel-head"><h3>1. 进入 Weekly Review</h3><span class="tag blue">入口</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on point" data-note="① 进入周报菜单">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>Weekly Review / 周·月会复盘</strong><span>全项目周会总结</span></div><div class="mock-note"><b>项目明细 · 示例游戏</b><br>点击游戏名称进入分游戏复盘；也可从左侧子菜单进入。</div><div class="mock-note">先选择周次，再查看全项目周报或各游戏的业务周报。</div><div class="mock-grid"><div class="mock-card"><small>覆盖项目</small><b>8 / 10</b></div><div class="mock-card"><small>总消耗</small><b>$128.4K</b></div><div class="mock-card"><small>总安装</small><b>42,680</b></div></div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>红色箭头 + 编号 = 本步动作</span><span>示意图按当前页面结构绘制</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>在左侧 TT 渠道菜单点击 <b>Weekly Review / 周·月会复盘</b>。默认进入“全项目总结”。</p></div><div class="copy-block"><h4>做完检查</h4><ul><li>页面标题显示 Weekly Review / 周·月会复盘</li><li>左侧展开子菜单可见“全项目总结 / 分游戏复盘”</li></ul></div></div></article>
+            <article class="step-panel" data-panel="2" id="panel-2" role="tabpanel" aria-labelledby="step-2"><div class="step-panel-head"><h3>2. 选择复盘周期</h3><span class="tag blue">日期</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>Weekly Review / 周·月会复盘</strong><span>选择一次周期，系统联动取数</span></div><div class="mock-toolbar"><span class="mock-control">单日</span><span class="mock-control">日期范围</span><span class="mock-control selected point" data-note="② 选目标周次">自然周：2026-11-16 → 11-22</span><span class="mock-control">自然月</span><span class="mock-control primary">↻ 刷新全项目</span></div><div class="mock-note">周报建议使用“自然周”。需要复盘活动或异常窗口时，再切换“日期范围”。</div><div class="mock-grid"><div class="mock-card"><small>本周消耗</small><b>$128.4K</b></div><div class="mock-card"><small>上周消耗</small><b>$116.9K</b></div><div class="mock-card"><small>周环比</small><b class="up">+9.8%</b></div></div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>先选周期，再点刷新</span><span>日期区间必须与周会标题一致</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>将日期模式设为 <b>自然周</b>，选择目标周次；如果页面已有旧数据，点击右侧“刷新全项目”或“刷新当前游戏”。</p></div><div class="copy-block"><h4>做完检查</h4><ul><li>页面展示明确的起止日期</li><li>没有停留在上一周缓存结果</li></ul></div></div></article>
+            <article class="step-panel" data-panel="3" id="panel-3" role="tabpanel" aria-labelledby="step-3"><div class="step-panel-head"><h3>3. 确认自动取数周期</h3><span class="tag orange">口径闸门</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>自动取数周期</strong><span>周报口径（默认）</span></div><div class="mock-note"><b>Android / DAP（周报周期）：2026-11-16 至 2026-11-22</b><br><b>iOS SKAN（上周六至周五）：2026-11-14 至 2026-11-20</b><br><span>周报只需选择一次周期，系统会自动按端别取数。</span></div><div class="mock-toolbar"><span class="mock-control selected point" data-note="③ 正式周报保持默认">周报口径（默认）</span><span class="mock-control">同周期对照</span></div><div class="mock-grid"><div class="mock-card"><small>Android 主指标</small><b>ROI_7</b></div><div class="mock-card"><small>iOS 主指标</small><b>SKAN ROI</b></div><div class="mock-card"><small>状态</small><b class="up">已取数</b></div></div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>正式周报选默认口径</span><span>同周期对照仅作临时比较</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>确认 Android / DAP 与 iOS SKAN 的日期都符合预期，保持 <b>周报口径（默认）</b>。只有临时做同日对比时才切换“同周期对照”。</p></div><div class="copy-block"><h4>做完检查</h4><ul><li>Android 是周一至周日</li><li>iOS SKAN 是上周六至周五</li><li>正式周报不要把两端指标当成同一指标</li></ul></div></div></article>
+            <article class="step-panel" data-panel="4" id="panel-4" role="tabpanel" aria-labelledby="step-4"><div class="step-panel-head"><h3>4. 按模块看数据并记录结论</h3><span class="tag blue">分析</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>分游戏复盘 · 示例游戏</strong><span>平台：全部</span></div><div class="mock-toolbar"><span class="mock-control selected">全部</span><span class="mock-control">iOS</span><span class="mock-control">Android</span></div><div class="mock-toolbar point" data-note="④ 在此切换分析模块"><span class="mock-control selected">总览</span><span class="mock-control">投放</span><span class="mock-control">地区</span><span class="mock-control">素材</span><span class="mock-control">洞察与行动</span><span class="mock-control">周报输出</span></div><div class="mock-grid"><div class="mock-card"><small>Android ROI_7</small><b class="up">18.4%</b></div><div class="mock-card"><small>iOS SKAN ROI</small><b>12.8%</b></div><div class="mock-card"><small>消耗 WoW</small><b class="up">+9.8%</b></div></div><div class="mock-table"><div class="mock-row header"><span>层级</span><span>消耗</span><span>ROI</span><span>判断</span></div><div class="mock-row"><span>Campaign A</span><span>$31.2K</span><span>22.1%</span><span>达标</span></div><div class="mock-row"><span>Tier 1 · US</span><span>$18.7K</span><span>15.8%</span><span>观察</span></div><div class="mock-row"><span>素材 Tag · 战斗</span><span>$9.6K</span><span>24.0%</span><span>放量关注</span></div></div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>先总览，再看投放/地区/素材</span><span>结论必须能回到数字或证据表</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>在全项目卡片点击游戏名称，或进入“分游戏复盘”后从<b>工作台顶栏切换游戏</b>。页面内用“浏览方式”切换总览、投放、地区、素材和洞察与行动；“连续浏览”可一次向下查看。</p></div><div class="copy-block"><h4>记录什么</h4><ul><li>What：发生了什么</li><li>Where：发生在哪个端 / 国家 / Campaign / 素材</li><li>Change：相对上周如何变化</li><li>Evidence：对应哪张证据表</li></ul></div></div></article>
+            <article class="step-panel" data-panel="5" id="panel-5" role="tabpanel" aria-labelledby="step-5"><div class="step-panel-head"><h3>5. 生成并输出周报</h3><span class="tag green">交付</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>业务周报 · Report View</strong><span>结论优先 · 数字作为证据</span></div><div class="mock-toolbar"><span class="mock-control primary point" data-note="⑤ 先生成，再检查预览">生成周报</span><span class="mock-control">复制富文本周报</span><span class="mock-control">导出完整周报长图</span></div><div class="mock-note"><b>01 【上周数据达标情况】</b><br>主线结论 · 重点事实 · 精简证据表<br><br><b>02 【素材情况】</b> · Promotion Tag 看量级，Material 看效果<br><b>03 【调整策略及下周关注】</b></div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>生成后核对全文与端别范围</span><span>富文本用于飞书，PNG 用于留档</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>先在“洞察与行动”填写业务背景和 Action，再进入“周报输出”点击 <b>生成周报</b>。预览确认后，选择“复制富文本周报”或“导出完整周报长图”。</p></div><div class="copy-block"><h4>输出前必看</h4><ul><li>核对报告包含的端别；浏览筛选不等于输出筛选</li><li>保留人工 Context 与 Action，并核对所属游戏和周期</li><li>图片粘贴不完整时，改发 PNG 长图</li></ul></div></div></article>
+            <article class="step-panel" data-panel="6" id="panel-6" role="tabpanel" aria-labelledby="step-6"><div class="step-panel-head"><h3>6. 查看历史周报存档</h3><span class="tag blue">追溯</span></div><div class="screen"><div class="appbar"><span class="appdot"></span><strong>UA Workbench</strong><span>TT　·　游戏（顶栏选择） ▾</span></div><div class="appbody"><aside class="sidenav"><div class="side-label">TT CHANNEL</div><div class="side-item">数据总览</div><div class="side-item on">Weekly Review<br>周·月会复盘</div><div class="side-item">　全项目总结</div><div class="side-item">　分游戏复盘</div><div class="side-item">TTO 专项看板</div></aside><div class="mock-main"><div class="mock-title"><strong>周报存档</strong><span>历史周次按需展开</span></div><div class="mock-table point" data-note="⑥ 展开目标周次"><div class="mock-row header"><span>周次</span><span>全项目</span><span>分项目</span><span>状态</span></div><div class="mock-row"><span>2026-11-16 至 11-22</span><span>展开查看 →</span><span>3 个项目</span><span>可展开</span></div><div class="mock-row"><span>2026-11-09 至 11-15</span><span>展开查看 →</span><span>3 个项目</span><span>可展开</span></div><div class="mock-row"><span>2026-11-02 至 11-08</span><span>展开查看 →</span><span>2 个项目</span><span>可展开</span></div></div><div class="mock-note">先展开周次，再选择“全项目周报”或某个游戏的业务周报。历史数据按需加载。</div></div></div></div><div class="screen-legend"><span>操作示意 · 数值仅演示</span><span><i></i>全项目总结 → 下方 PLTV 区域 → 周报存档</span><span>避免为看历史数据重复刷新当前周</span></div><div class="step-copy"><div class="copy-block"><h4>怎么做</h4><p>返回左侧“全项目总结”，在下方 PLTV 区域末尾找到 <b>周报存档</b>。展开周次，再打开“全项目周报”或“分项目复盘”下的游戏。</p></div><div class="copy-block"><h4>做完检查</h4><ul><li>回看会重新读取历史周期数据，不是发送版本快照</li><li>手填 Context / Action 不会从存档恢复，正式稿需另存</li></ul></div></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="modules">
+        <div class="section-head"><div><div class="section-kicker">04 · 逐模块教程</div><h2>每个模块具体怎么用</h2><p class="muted small">先了解每个模块的数据范围，再沿“规模 → 成本 → 转化 → 留存 / 付费 → 回收”分析。下面逐项列出页面可见数据、可回答的问题、分析方法和周报示例。</p></div></div>
+        <div class="btn-row print-hide"><button class="btn" data-modules-open="true">展开全部教程</button><button class="btn" data-modules-open="false">收起全部教程</button></div>
+        <nav class="module-jumps" aria-label="模块教程导航"><a href="#module-portfolio">01 全项目总结</a><a href="#module-pltv">02 PLTV</a><a href="#module-overview">03 分游戏总览</a><a href="#module-campaign">04 投放</a><a href="#module-country">05 地区</a><a href="#module-creative">06 素材</a><a href="#module-growth">07 结构与跨渠道</a><a href="#metric-library">扩展指标与分析串联</a></nav>
+        <p class="muted small">数据清单已区分直接展示、展开后可见和自定义列；可选列有无数值以页面实际返回为准。所有界面均为简化示意，示例数字和周报句子不代表实际投放结果。</p>
+
+        <details class="module-lesson" id="module-portfolio" open>
+          <summary><span class="lesson-number">01</span><div><h3>全项目总结：看项目全貌，选复盘重点</h3><p>回答：哪些项目需要优先看，问题出在哪一端？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：左侧 Weekly Review → 全项目总结</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>全项目规模</td><td data-label="可见数据">项目总消耗、项目总安装、数据覆盖（已加载 / 总项目）、TTO 数据项目数。</td><td data-label="主要用途">掌握本期整体投放体量，确定本次总结覆盖了哪些项目。</td></tr><tr><td>项目健康度</td><td data-label="可见数据">需关注、暂无明显异常、KPI 未达标、成本明显上升的项目数量；项目卡片优先展示异常项目。</td><td data-label="主要用途">先选本周重点复盘项目，再判断异常来自 Android 还是 iOS。</td></tr><tr><td>分端投放</td><td data-label="可见数据">每个项目的 Android / iOS 消耗、安装、CPI 及各自较上期变化；本端 ROI、KPI、Gap 与达标状态。</td><td data-label="主要用途">区分“加大投放”“安装增长”“获客变贵”“回收偏离目标”，看两端是否同向。</td></tr><tr><td>头部素材</td><td data-label="可见数据">有消耗素材数、按大类归组的头部素材名称、可用的 ROI7、新素材标记。</td><td data-label="主要用途">识别项目主要依靠什么内容承量，找到后续素材复盘的入口。</td></tr><tr><td>PLTV 与 TTO</td><td data-label="可见数据">有数据时，项目卡片补充 PLTV 消耗占比及 PLTV / 常规计划 DAP R7 ROI 对比；TTO 消耗、占 TT 比例、较上期变化，周视图还展示等级 / Quota。</td><td data-label="主要用途">了解测试计划和达人素材在项目中的量级与角色；进一步进入专项数据查看。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="全项目总结操作示意">
+              <div class="diagram-head">本周项目健康度总览</div>
+              <div class="diagram-metrics"><div><span>项目总消耗</span><b>$120,000</b></div><div class="diagram-focus"><span>数据覆盖</span><b>8 / 10</b></div></div>
+              <p class="diagram-cue">↑ ① 先核对覆盖；8 / 10 不等于全部项目</p>
+              <div class="diagram-record"><strong>本周结论：优先查看需关注项目</strong><p>成本上升 / KPI 未达标等异常提示</p></div>
+              <div class="diagram-record diagram-focus"><strong>示例游戏 A ↗</strong><p>Android：ROI7 未达标　·　iOS：待判断</p><p>消耗 / 安装 / CPI / 头部素材</p></div>
+              <p class="diagram-cue">↑ ② 点击游戏名称，进入详细复盘</p>
+              <figcaption>简化界面 · 演示数字 · 游戏名称是进入详情的入口</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>先查数据覆盖。</strong>看“已加载项目 / 总项目”。未加载完时先读警告，必要时刷新；汇总只按已返回范围解释。</li>
+              <li><strong>再看健康度结论。</strong>从“需关注”的项目开始，核对是 CPI 上升、KPI 未达标，还是两者同时出现。</li>
+              <li><strong>逐卡分端阅读。</strong>先看消耗和安装的规模，再看 CPI 与本端 ROI / KPI；记录变化发生在 Android 还是 iOS。</li>
+              <li><strong>点击游戏名称下钻。</strong>进入分游戏后再次确认顶栏游戏和日期，再沿投放、地区、素材找到证据。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 确定复盘顺序</h5><p><b>怎么分析：</b>把“异常类型 + 对应端别 + 消耗规模”放在一起看。先读需关注项目，再逐卡比较；页面排序依据异常数量及消耗，实际周会可结合业务重要性安排。</p><p><b>形成什么结论：</b>形成“游戏 A / Android：高消耗且未达标；游戏 B / iOS：CPI 上升”的复盘名单。</p></article><article class="analysis-card"><h5>02 · 区分规模增长与效率变化</h5><p><b>怎么分析：</b>同端对照消耗、安装、CPI 的较上期变化，再看 ROI 与 KPI。例如消耗增幅大于安装增幅且 CPI 上升，说明扩量伴随获客成本增加；回收是否可接受继续看 ROI。</p><p><b>形成什么结论：</b>写清“量有没有增长、增长付出了多少成本、回收是否达到目标”三个层次。</p></article><article class="analysis-card"><h5>03 · 发现素材供给与测试线索</h5><p><b>怎么分析：</b>看有消耗素材数和头部素材，记录新素材是否进入头部；再看 PLTV 或 TTO 占比是否值得专项复盘。具体效果到分游戏与 PLTV 明细核验。</p><p><b>形成什么结论：</b>带着素材名称、项目和问题下钻，而不是只写“持续优化素材”。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>怎么看，才有判断价值</h4><ul><li>优先级同时考虑问题与消耗规模，不能只看涨跌百分比。</li><li>“暂无明显异常”表示没有命中页面异常条件，仍需看数据是否齐全。</li><li>不同游戏、端别可能使用不同 KPI，不用一条固定线套所有项目。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：游戏 A 的 Android 消耗由 $10,000 增至 $15,000（+50%），安装由 5,000 增至 6,000（+20%），CPI 由 $2.00 升至 $2.50（+25%）；ROI7 为 16%，高于 KPI 15%。本期规模增长且仍达标，但获客成本上升，应继续检查承量 Camp 与地区分布。头部素材中出现新素材 X，进入素材明细核验其贡献。</p></div></div>
+        </details>
+
+        <details class="module-lesson" id="module-pltv" open>
+          <summary><span class="lesson-number">02</span><div><h3>PLTV 测试：看测试规模、价值结构与计划表现</h3><p>回答：哪些测试在回传，回传集中在哪些账户与价值区间？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：全项目总结向下 → PLTV 测试项目 → 展开项目 → 测试账户 → Camp</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>项目主表</td><td data-label="可见数据">PLTV 回传金额、真实订单总额、订单价值倍率、PLTV 消耗占比、本周测试数。</td><td data-label="主要用途">比较各项目回传规模、测试覆盖与测试在 TikTok 消耗中的占比。测试数按页面测试分组统计，不等于 Camp 条数。</td></tr><tr><td>测试账户层</td><td data-label="可见数据">测试账户及类型 / 策略信息、两类金额与倍率、Camp 数、回传比例、规则、PLTV 消耗和占比。</td><td data-label="主要用途">区分不同账户或策略分组，找出回传与消耗集中在哪一组。</td></tr><tr><td>Camp 层</td><td data-label="可见数据">Camp 名称、ID、可用账户信息、回传金额、真实订单总额、倍率、PLTV 消耗及占比。</td><td data-label="主要用途">定位具体计划，为回传设置核对、消耗映射核验或后续投放分析提供身份信息。</td></tr><tr><td>项目效果对比</td><td data-label="可见数据">在上方项目卡片有数据时显示：PLTV 计划占 TikTok 消耗比例、PLTV R7 ROI、常规计划 R7 ROI、两组差值。</td><td data-label="主要用途">观察当前项目中 PLTV 组与常规组的回收差异；这是分组表现对比，不能单独证明测试带来增效。</td></tr><tr><td>订单价值分布</td><td data-label="可见数据">价值区间为 &lt; $1、$1–5、$5–10、$10–20、$20–50、$50–100、$100+；可切次数 / 人数 / 金额。蝴蝶图与结构表显示两侧占比及差异。</td><td data-label="主要用途">看回传是否向低价值或高价值区间集中，找出与真实订单结构偏离最大的区间。</td></tr><tr><td>价值明细</td><td data-label="可见数据">所选维度的真实绝对量、真实及 PLTV 平均订单金额或人均金额，以及回传 / 真实、（真实 + 回传）/ 真实的比值；回传规模可结合项目 / 账户 / Camp 金额表核对。</td><td data-label="主要用途">把“占比结构变化”拆成规模差异与价值差异；结合绝对量判断是否只是小基数。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="PLTV 逐层展开与价值分布示意">
+              <div class="diagram-head">PLTV 测试项目</div>
+              <div class="diagram-record diagram-focus">⊟ 示例项目<p>PLTV 回传 $500 · 真实订单 $1,000 · 倍率 1.50x</p></div>
+              <p class="diagram-cue">↑ ① 展开项目，查看测试账户</p>
+              <div class="diagram-record indent">⊟ 测试账户 A<p>回传比例 / 规则 / PLTV 消耗</p></div>
+              <div class="diagram-record deep">Camp A / Camp B<p>② 继续展开，核对具体 Camp 与消耗映射</p></div>
+              <div class="diagram-head" style="margin-top:14px">真实订单与 PLTV 回传价值分布</div>
+              <div class="diagram-controls diagram-focus"><span>示例项目 ▾</span><span>次数</span><span>人数</span><span class="picked">金额</span></div>
+              <p class="diagram-cue">↑ ③ 选项目，再选对比维度</p>
+              <figcaption>简化界面 · 演示数字 · 倍率示例为（真实 + 回传）/ 真实</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>核对范围与公式。</strong>检查所选日期、页面 cohort 起止日和说明；读取当前页面展示的倍率公式，不自行换算成 ROI。</li>
+              <li><strong>项目层看规模。</strong>分别记录真实订单总额、PLTV 回传金额、订单价值倍率和 PLTV 消耗占比。</li>
+              <li><strong>逐层展开定位。</strong>先找到测试账户，再展开 Camp。把回传比例、规则与具体 Camp 对上；消耗“— / 未映射”时保留缺失说明。</li>
+              <li><strong>看价值分布。</strong>先在分布区选项目，依次切换次数、人数、金额；对比同一个金额区间的真实占比和回传占比，再向下看绝对量。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 测试规模与投放覆盖</h5><p><b>怎么分析：</b>项目层看 PLTV 消耗占比；展开账户和 Camp，找回传金额、测试消耗最集中的分组。对照回传比例和规则，确认不同组的设置是否可比较。</p><p><b>形成什么结论：</b>列出“主要测试账户 / Camp、回传规模、消耗占比、采用规则”，明确本周测试覆盖。</p></article><article class="analysis-card"><h5>02 · 回传价值结构偏向哪里</h5><p><b>怎么分析：</b>先切“次数”看事件密度，再切“人数”看涉及人群，最后切“金额”看价值贡献。比较同一区间两侧份额差，再查绝对量和平均金额。</p><p><b>形成什么结论：</b>例如“$50–100 区间在回传金额中的份额高于真实订单，回传价值更集中于该区间”；说明是结构观察。</p></article><article class="analysis-card"><h5>03 · PLTV 与常规计划表现是否分化</h5><p><b>怎么分析：</b>从项目卡片读取两组 DAP R7 ROI 及差值，结合 PLTV 消耗占比判断影响范围。回到 Camp 明细定位测试对象；如需解释差异，再核对两组日期、成熟度、国家和素材构成。</p><p><b>形成什么结论：</b>记录“PLTV 组 R7 vs 常规组 R7、差多少 pp、占多少消耗”，将差异作为进一步验证的问题。</p></article><article class="analysis-card"><h5>04 · 区分回传增量与经营结果</h5><p><b>怎么分析：</b>倍率按（真实订单总额 + PLTV 回传金额）/ 真实订单总额阅读；同时看真实订单规模、投放消耗和分组 ROI。倍率变化与 ROI 变化分开记录。</p><p><b>形成什么结论：</b>回答“回传了多少价值、结构怎样、投放表现如何”，避免只用倍率一个数字评价测试。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>三个维度各看什么</h4><ul><li><strong>次数：</strong>回传事件是否集中在某些订单价值区间。</li><li><strong>人数：</strong>回传人数结构与真实付费人数结构有何差异。</li><li><strong>金额：</strong>回传价值集中在哪个区间。两侧分别以各自总量算占比，不能只凭条形长度判断绝对量。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：真实订单总额 $1,000，PLTV 回传金额 $500，订单价值倍率 1.50x；PLTV 计划占本项目 TikTok 消耗 30%。项目卡片中 PLTV DAP R7 ROI 为 17%、常规组为 15%，相差 +2pp；金额分布中 $50–100 区间的回传份额为 40%、真实份额为 25%，相差 +15pp。可总结为“回传价值向该区间集中，PLTV 组观测回收较高”；后续按成熟度和投放构成核验，不把倍率或分组差异直接解释为收入增幅。</p></div></div>
+          <p class="lesson-warning">注意：真实金额为 0 或分母缺失时，不强行计算倍率；“没有回传数据”和“读取失败”分开描述。没有对照及成熟数据时，不据此认定 PLTV 测试有效或无效。</p>
+        </details>
+
+        <details class="module-lesson" id="module-overview" open>
+          <summary><span class="lesson-number">03</span><div><h3>分游戏总览：看量、成本、回收与每日归因变化</h3><p>回答：本端是否达标，量级和效率比上期发生了什么变化？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：分游戏复盘 → 顶栏选择游戏 → 浏览方式“总览”</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>端别核心卡片</td><td data-label="可见数据">Android 与 iOS 分卡：Spend、Install、CPI、三者较上期变化；本期及上期 ROI、KPI、Gap、达标状态。Android 正式结果为 DAP ROI7，iOS 为 SKAN ROI。</td><td data-label="主要用途">先回答本端量、成本与回收的总体变化，区分环比改善和达到目标。</td></tr><tr><td>数据状态</td><td data-label="可见数据">iOS SKAN、Android ROI7 是否可用，Camp 集合状态，Material K7 / K15 就绪状态，SKAN 回传窗口或预计成熟状态；展开诊断可查看来源与同步警告。</td><td data-label="主要用途">判断哪些分析已有数据支持，哪些部分需要补数；SKAN 的预计成熟提示不代表所有 DAP ROI7 已成熟。</td></tr><tr><td>SKAN 每日量效</td><td data-label="可见数据">每日日期、消耗、安装数、CPI、ROI、ROI 修正版、ROI 修正 GAP；折线对照 SKAN ROI、ROI 修正版与 KPI 线。</td><td data-label="主要用途">找出 iOS 波动发生在哪一天，是少数日期拖累，还是多天持续偏离目标。</td></tr><tr><td>SKAN 每日归因</td><td data-label="可见数据">null 值占比、展示归因安装占比、展示归因付费数占比、展示归因流水占比。</td><td data-label="主要用途">观察 ROI 波动是否伴随回传缺失或归因结构变化，为进一步核查提供线索。</td></tr><tr><td>可带走的证据</td><td data-label="可见数据">两端汇总数字、每日 SKAN 表与曲线；“复制 SKAN 图”可直接保存日维度证据。</td><td data-label="主要用途">周报总述用端别汇总；解释变化时补充相应日期和图表。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="分游戏数据状态与端别指标示意">
+              <div class="diagram-head">示例游戏 · 总览</div>
+              <div class="diagram-record diagram-focus"><strong>数据状态</strong><p>iOS SKAN 可用 / Android ROI7 可用 / 成熟度未知</p></div>
+              <p class="diagram-cue">↑ ① 数据可用、集合完整、成熟度要分别确认</p>
+              <div class="diagram-metrics"><div><span>Android · DAP ROI7</span><b>16.0%</b><span>KPI 15.0% · Gap +1.0pp</span></div><div><span>iOS · SKAN ROI</span><b>11.5%</b><span>KPI 12.0% · Gap −0.5pp</span></div></div>
+              <div class="diagram-record"><strong>SKAN Daily Performance</strong><p>SKAN ROI　/　ROI 修正版　/　KPI</p><div class="diagram-controls"><span class="diagram-focus">复制 SKAN 图</span></div></div>
+              <p class="diagram-cue">↑ ② 需要 iOS 日维度证据时复制此图</p>
+              <figcaption>简化界面 · 演示数字 · 两端使用各自 KPI 和数据口径</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>查范围。</strong>确认顶栏游戏、当前日期和自动取数周期。通过“全部 / iOS / Android”选择浏览范围。</li>
+              <li><strong>查数据状态。</strong>关注核心结果、Camp 集合和素材指标是否齐备；出现待接入或成熟度未知时，先限定能写的结论范围。</li>
+              <li><strong>先量后效。</strong>消耗、安装、CPI 看量级和成本变化；ROI 看本期、上期及 KPI，Gap 用百分点 pp 描述。</li>
+              <li><strong>iOS 再看日维度。</strong>在 SKAN Daily Performance 找变化集中日期；ROI、ROI 修正版和修正 GAP 分列阅读，必要时复制 SKAN 图作为证据。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 本周是扩量、提效，还是两者分化</h5><p><b>怎么分析：</b>每个端独立看 Spend、Install 与 CPI 的环比，再看 ROI 上期 / 本期和 KPI。消耗上升而安装不增、CPI 上升，表示获客效率承压；是否影响回收要继续核对 ROI。</p><p><b>形成什么结论：</b>用一组数字回答“投放规模怎么变、安装产出怎么变、单位成本怎么变、回收是否达标”。</p></article><article class="analysis-card"><h5>02 · 达标状态与趋势分开讲</h5><p><b>怎么分析：</b>先按本期 ROI 与 KPI 读 Gap，再用上期 ROI 对照趋势。ROI 下降但仍高于 KPI，与 ROI 上升但仍低于 KPI，需要不同的周报表述。</p><p><b>形成什么结论：</b>输出“达标 / 未达标 + 环比方向 + 差距 pp”，避免把改善等同于达标。</p></article><article class="analysis-card"><h5>03 · iOS 波动集中在哪里</h5><p><b>怎么分析：</b>在 SKAN 曲线上定位低点，再看当日消耗、安装和 CPI。用消耗规模判断低 ROI 日期的影响大小，随后对照已核实的预算、活动或素材变化。</p><p><b>形成什么结论：</b>给出“哪几天、对应量级、变化幅度”的证据，不把每日 ROI 简单平均成周 ROI。</p></article><article class="analysis-card"><h5>04 · 回收变化是否伴随归因信号变化</h5><p><b>怎么分析：</b>在异常日期横向查看 null 值、展示归因安装 / 付费 / 流水占比及 ROI 修正版。若多个信号同期变化，记录并核查数据来源和业务背景。</p><p><b>形成什么结论：</b>区分“投放表现变化线索”与“归因结构变化线索”；保留两种 ROI 的独立数值，不自行拼出修正公式。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>看变化时分清两种情况</h4><ul><li><strong>达标但变差：</strong>例如 ROI 从 18% 降到 16%，仍高于 15% KPI，不能写成“未达标”。</li><li><strong>未达标但改善：</strong>本期上升也可能仍低于 KPI，写清差距。</li><li>ROI 从 18% 到 16% 是下降 2pp；不要写成下降 2%。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：Android Spend +20%、Install +10%、CPI +9.1%，ROI7 从 18% 降至 16%，仍高于 KPI 15% 1pp，可写“扩量伴随成本上升，回收回落但仍达标”。iOS 汇总 SKAN ROI 为 11.5%，低于 KPI 0.5pp；每日图显示低点集中在周中两天，且 null 值占比同时升高，应补充这两天的消耗及归因数据，分别核查表现和回传因素。</p></div></div>
+          <p class="lesson-warning">注意：上面的达标句式仅在数据及状态可确认时使用。最近自然周结束不代表 ROI7 已成熟；iOS 汇总也不能直接用 Campaign 的 DAP ROI 替代。</p>
+        </details>
+
+        <details class="module-lesson" id="module-campaign" open>
+          <summary><span class="lesson-number">04</span><div><h3>投放：从异常 Campaign 追到具体日期和指标</h3><p>回答：变化集中在哪条 Camp，是否与消耗或用户质量同步变化？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：分游戏复盘 → 投放 → Campaign Performance → Camp 左侧“＋”</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>计划身份与结果</td><td data-label="可见数据">Camp 名称、达标 / 未达标 / 待判断、优先复盘标识、KPI、Gap。页面根据后端结果排序，集合完整时标记优先级。</td><td data-label="主要用途">迅速定位偏离目标的具体计划，并结合消耗规模选择复盘对象。</td></tr><tr><td>主表 10 项指标</td><td data-label="可见数据">Spend、CPI、CPM、DAP ROI1、DAP ROI7、首日付费率、首日 ARPPU、新付费成本 CPP、次留、7留；可显隐及调整顺序。</td><td data-label="主要用途">同屏比较量级、获客成本、回收、付费和留存，识别不同 Camp 的差异。</td></tr><tr><td>展开后的指标分组</td><td data-label="可见数据">“＋”展开为量级 / 成本、回收、付费、用户质量四组，完整保留主表 10 项指标。</td><td data-label="主要用途">按业务链路阅读，避免只根据 ROI 或 CPI 单个指标判断。</td></tr><tr><td>每日表现</td><td data-label="可见数据">有分日数据时显示：日期、Spend、安装、CPI、CPM、DAP ROI1 / ROI7、首日付费率 / ARPPU、CPP、次留 / 7留。点击指标列名切换上方折线。</td><td data-label="主要用途">定位变化起点，检查成本、付费和留存变化是否发生在同一段时间。</td></tr><tr><td>分析层级</td><td data-label="可见数据">这里是 Campaign 粒度，可按端查看；不直接提供该 Camp 内的国家、Ad Group 或单广告明细树。</td><td data-label="主要用途">Camp 异常定位后，再分别到地区 / 素材模块寻找结构线索；需要严格关联时继续核对 DAP 对应记录。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="Campaign 展开详情和切换分日指标示意">
+              <div class="diagram-head">Campaign Performance <span>自定义列</span></div>
+              <table class="diagram-table"><thead><tr><th>Camp / Status</th><th>Spend</th><th>KPI / Gap</th></tr></thead><tbody><tr class="focus-row"><td>⊟ Camp A · 待判断</td><td>$6,000</td><td>—</td></tr><tr><td>＋ Camp B · 达标</td><td>$3,000</td><td>+1.0pp</td></tr></tbody></table>
+              <p class="diagram-cue">↑ ① 点“＋”展开，而不是只看主表一行</p>
+              <div class="diagram-record"><strong>完整 Campaign 指标</strong><p>量级 / 成本 → 回收 → 付费 → 用户质量</p><p>CPM / CPI / ROI1 / ROI7 / 付费率 / CPP / 留存</p></div>
+              <div class="diagram-head">每日表现 · Spend</div>
+              <div class="diagram-controls diagram-focus"><span>日期</span><span class="picked">Spend</span><span>CPI</span><span>DAP ROI1</span><span>DAP ROI7</span></div>
+              <p class="diagram-cue">↑ ② 点击分日表的指标列名，切换上方折线</p>
+              <figcaption>简化界面 · 演示数字 · 仅源返回分日数据时展示每日表现</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>确认端别与集合。</strong>先看本端数据；Camp 集合不完整时，只描述已返回记录，不写“所有 Camp 都达标”。</li>
+              <li><strong>锁定复盘对象。</strong>关注未达标、Gap 为负的 Camp，同时看 Spend。页面“优先复盘”是阅读提示，不是自动调预算指令。</li>
+              <li><strong>点“＋”展开。</strong>按量级 / 成本、回收、付费、用户质量的顺序核对完整指标；需要横向比较时，用主表“自定义列”选择列和调整顺序。</li>
+              <li><strong>定位日期。</strong>若有每日表现，点击分日表中 Spend、CPI、DAP ROI1 等列名切换折线；将异常日期与已知业务事件核对，再写背景。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 找出值得优先解释的计划</h5><p><b>怎么分析：</b>先看未达标 Camp 的 Gap 与 Spend。Gap 很负但消耗很小，与中等偏差但高消耗的计划，对整体影响不同；集合不完整时只分析已返回对象。</p><p><b>形成什么结论：</b>列出“Camp、端别、Spend、ROI / KPI / Gap、复盘理由”，作为本周重点问题清单。</p></article><article class="analysis-card"><h5>02 · 拆获客成本问题</h5><p><b>怎么分析：</b>先看 CPI，再看 CPM；有分日数据时定位两者变化日期。CPM 上升提供流量购买变贵的线索；若 CPI 上升而 CPM 平稳，继续到地区 / 素材的 CTR、CVR 查转化链路。</p><p><b>形成什么结论：</b>将“CPI 变贵”拆成可查的问题，明确下一步需要补哪张表，不能只在 Camp 表内推断点击转化原因。</p></article><article class="analysis-card"><h5>03 · 拆回收与用户质量问题</h5><p><b>怎么分析：</b>同周期对照 ROI1 / ROI7、首日付费率、首日 ARPPU、CPP 与留存。付费率下降提示付费转化承压；ARPPU 下降提示付费人群平均贡献变化；两者结合 CPP、留存继续核验。</p><p><b>形成什么结论：</b>写出“回收变化伴随哪些付费 / 留存信号”，将可能原因与已证实事实分开。</p></article><article class="analysis-card"><h5>04 · 定位变化日期与后续验证</h5><p><b>怎么分析：</b>在每日表分别切 Spend、CPI、ROI1、首日付费率和留存折线，记录拐点。再对照已知活动、预算或素材更换时间；跨周变化需切换上期或保留上期输出对照。</p><p><b>形成什么结论：</b>输出“对象 + 异常起点 + 同期变化 + 待验证因素”，再填写洞察与行动。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>用哪些线索继续查</h4><ul><li>消耗上升、CPI 上升：继续查成本与安装变化。</li><li>ROI 下滑：再看首日付费率、ARPPU、CPP 和留存是否同步变化。</li><li>这些是检查方向，不能单凭同步变化判定原因；ROI7 / 7留空缺也可能涉及成熟窗口。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：Camp A 本期消耗 $6,000，较上期 $3,000 翻倍；ROI1 从 6% 降至 5%。本期每日表显示周三起 CPI 从 $2 升至 $3，CPM 同期大致平稳，首日付费率从 4% 降至 3%。先记录“获客和首日付费转化同时承压”，随后到地区 / 素材核查结构及 CTR、CVR；ROI7 未成熟时，后续再用成熟窗口复评。</p></div></div>
+        </details>
+
+        <details class="module-lesson" id="module-country" open>
+          <summary><span class="lesson-number">05</span><div><h3>地区：先看预算结构，再找具体国家</h3><p>回答：预算往哪里移动，哪些国家需要进一步核实？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：分游戏复盘 → 地区 → 目标端 → Tier 汇总 → Country 明细</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>Tier 结构</td><td data-label="可见数据">国家梯度 Spend 占比环图、各 Tier 消耗与份额；Tier 汇总按消耗排序，有国家梯度映射时可点击筛选 Country。</td><td data-label="主要用途">识别投放集中在哪个梯度，先定位大范围，再找到具体国家。</td></tr><tr><td>Tier / Country 基础量效</td><td data-label="可见数据">Tier 或国家代码 / 名称、Spend、Spend 占比、安装量、CPI、DAP ROI1、DAP ROI7、pROI7 与 ROI7 完整性。</td><td data-label="主要用途">比较“消耗规模、获客成本、早期与后续回收”，识别高消耗低回收或低成本低质量国家。</td></tr><tr><td>默认扩展指标</td><td data-label="可见数据">CPM、CTR、CVR、次留、7留、首日 ARPPU、7日新 ARPPU；字段有返回时显示数值。</td><td data-label="主要用途">沿“流量价格 → 点击 → 安装 → 留存 / 付费”拆解国家差异。</td></tr><tr><td>可选扩展列</td><td data-label="可见数据">自定义列可增加展示 / 点击、转化、全新安装、创号 / 回流账号、付费率、付费成本、ARPPU、不同 ROI 等；完整分组见下方指标查找表。</td><td data-label="主要用途">根据问题补列：查成本选流量与转化；查用户质量选留存、付费及 ROI。</td></tr><tr><td>Android 达标信息</td><td data-label="可见数据">Android 追加 KPI、Gap、Status；iOS 地区表是 DAP 表现，不提供正式 SKAN 国家达标结论。</td><td data-label="主要用途">Android 可结合目标读国家差距；iOS 用于结构与相对表现，正式达标回总览查看。</td></tr><tr><td>筛选与占比分母</td><td data-label="可见数据">可搜索国家代码或名称、显示代码 + 名称、查看全部国家、自定义列；Spend 占比分母是 DAP 总计，未匹配计划消耗可能计入分母但不在行内。</td><td data-label="主要用途">筛选用来缩小观察范围，不把可见国家份额重新理解为筛选集合中的 100%。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="Tier 到国家筛选与 ROI7 完整性示意">
+              <div class="diagram-head">Country &amp; Tier Analysis</div>
+              <div class="diagram-controls"><span>iOS</span><span class="picked">Android</span></div>
+              <table class="diagram-table"><thead><tr><th>Tier 汇总</th><th>Spend Share</th><th>完整性</th></tr></thead><tbody><tr class="focus-row"><td>Tier 1</td><td>65%</td><td>未完整</td></tr><tr><td>Tier 2</td><td>35%</td><td>未完整</td></tr></tbody></table>
+              <p class="diagram-cue">↑ ① 点击某梯度，筛选下方 Country</p>
+              <div class="diagram-controls"><span class="picked">Tier 1</span><span>搜索国家代码或名称</span></div>
+              <table class="diagram-table"><thead><tr><th>Country</th><th>ROI7 状态</th><th>pROI7</th></tr></thead><tbody><tr><td>US</td><td>未完整</td><td>16.0% 估算</td></tr><tr><td>CA</td><td>完整性待核实</td><td>待核实</td></tr></tbody></table>
+              <p class="diagram-cue">↑ ② 先读完整性，再决定用实际值还是标注估算</p>
+              <figcaption>简化界面 · 演示数字 · Tier 及国家归组以页面为准</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>先选目标端。</strong>查看 Tier 占比和汇总表，找出预算最集中或份额变化需要解释的梯度。</li>
+              <li><strong>点击 Tier 行或图中梯度。</strong>有国家梯度映射时，下方国家范围会同步；切回全部梯度可恢复。映射未返回时，直接在国家表搜索定位。</li>
+              <li><strong>查看具体国家。</strong>用国家代码 / 名称搜索；“代码 + 名称”便于识别，“查看全部国家”便于扫全表。需要更多指标时使用自定义列。</li>
+              <li><strong>核对完整性。</strong>已完整时读实际 ROI7；未完整时，pROI7 若有值可作估算参考；完整性待核实或 pROI7 缺失时，保留不确定性，不补 0。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 预算集中度与国家结构</h5><p><b>怎么分析：</b>先看各 Tier 的 Spend Share，再筛选对应国家，按 Spend 找出主要消耗国。需要分析周间迁移时，切上期或用上期留档比较消耗与份额。</p><p><b>形成什么结论：</b>回答“当前预算集中在哪里、变化主要来自哪个国家”；份额变化用 pp，消耗变化用金额或增幅。</p></article><article class="analysis-card"><h5>02 · 国家成本差异来自哪里</h5><p><b>怎么分析：</b>同端同周期横向比较 CPM、CTR、CVR、CPI。高 CPM 提示流量价格偏高；CTR 低提示点击响应偏弱；CVR 低提示点击后的安装转化偏弱，需结合该列实际口径核验。</p><p><b>形成什么结论：</b>为高 CPI 国家给出检查方向：流量价格、内容吸引、安装转化，再交叉核对素材或商店侧证据。</p></article><article class="analysis-card"><h5>03 · 便宜的用户是否有价值</h5><p><b>怎么分析：</b>把 CPI 与次留 / 7留、首日付费率、可用 ARPPU 和 ROI 放在一起读。低 CPI 但留存和 ROI 也低，与 CPI 较高但回收更好的国家，投放意义不同。</p><p><b>形成什么结论：</b>将国家按规模与效率组合列为“重点承量、成本承压、质量待核验、继续观察”等复盘对象，供投手决策。</p></article><article class="analysis-card"><h5>04 · 评估国家回收与目标差距</h5><p><b>怎么分析：</b>先确认 ROI7 完整性。完整时用实际 ROI7；未完整且有 pROI7 时单独标估算；Android 再读可用的 KPI / Gap / Status。对高消耗且偏离目标的国家优先找证据。</p><p><b>形成什么结论：</b>形成“国家 / Tier、消耗占比、成本、回收及成熟状态、下一步核查”的国家结论。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>写结论前对齐这三件事</h4><ul><li><strong>量：</strong>Spend 和 Spend Share，区分绝对消耗变化与份额变化。</li><li><strong>效：</strong>ROI1、实际 ROI7 或带标识的 pROI7，不能互相换名。</li><li><strong>范围：</strong>记下端别、Tier、国家和周期，避免把筛选后的国家表当全部国家。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：Android Tier 1 份额由 55% 升至 65%（+10pp）；US 消耗占比 40%、CPI $4，另一主要国家 CPI $2。US 的 CPM 较高而 CTR / CVR 接近，成本差异先从流量价格核查；US 次留和首日 ARPPU 同时更高，不能只凭 CPI 判断其价值更差。US pROI7 为 16%（估算），待实际 ROI7 成熟后再结合目标评价。</p></div></div>
+          <p class="lesson-warning">注意：地区分析来自 DAP。即使正在查看 iOS 国家表，其 DAP ROI 也不能替代游戏总览的正式 SKAN 达标结果。</p>
+        </details>
+
+        <details class="module-lesson" id="module-creative" open>
+          <summary><span class="lesson-number">06</span><div><h3>素材：从方向标签找到具体素材</h3><p>回答：哪些方向承担消耗，具体是哪几条素材值得复盘？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：分游戏复盘 → 素材 → Promotion Tag → 代表素材 → 查看全部素材</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>方向概览</td><td data-label="可见数据">Promotion Tag 按 Spend 展示前 10 个方向，当前汇总可读 Spend、占比、素材数；“全部素材方向”可恢复全方向集合。新素材数、Spend WoW、R1 / R7 及变化虽有列，当前汇总源未提供有效值；新素材数的默认 0 不代表已核实没有新素材。</td><td data-label="主要用途">先看哪个方向承担投放；新素材贡献去类型成长，ROI 与变化去具体素材核验。</td></tr><tr><td>代表素材卡片</td><td data-label="可见数据">所选方向按 Spend 取最多 4 条；封面、名称 / ID、标签、大类 / 子类、Spend、ROI1 / ROI7、K7 / K15、次留 / 7留等可用数据，以及原素材或 DAP 详情入口。</td><td data-label="主要用途">快速把素材表现与具体画面对应，挑选要进一步复盘的作品。</td></tr><tr><td>完整素材基础列</td><td data-label="可见数据">名称、预览、material_id、Promotion Tag、大类 / 子类、Spend、Spend Share、ROI1 / ROI7 / ROI15、K7 / K15、次留 / 7留、Spend WoW。</td><td data-label="主要用途">逐素材比较消耗贡献、回收水平、后续回收倍数与用户留存，识别头部素材和待验证素材。</td></tr><tr><td>素材识别与扩展列</td><td data-label="可见数据">可加 Tag 来源、Tag 校验、Campaign 及通用扩展列。当前素材源可返回展示、点击、CPM、CPC、CTR、CVR、ROI_3、Actual_ROI；Campaign 当前未关联。其他可选字段如创号 / 回流、付费率、ARPPU 等尚无对应值，不能把可选列当作已具备数据。</td><td data-label="主要用途">核对身份与标签，再针对“吸引点击、转化、付费质量”选择分析所需字段。</td></tr><tr><td>K 值含义</td><td data-label="可见数据">K7 = ROI7 / ROI1，K15 = ROI15 / ROI1；来自具体素材的可用 ROI，分母为零或数据不齐时无法有效计算。</td><td data-label="主要用途">观察后续回收相对首日的倍数；必须同时看 ROI 的绝对水平，倍率高不代表回收高。</td></tr><tr><td>浏览与筛选</td><td data-label="可见数据">可切端、点标签、查看全部素材、按大类筛选、搜索素材名称、排序数值列、增减列；无端别字段时展示全端数据。</td><td data-label="主要用途">建立可比较的素材集合。完整表仍受当前标签和搜索条件约束，需要跨方向比较时先点击“全部素材方向”。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="Promotion Tag 到具体素材明细操作示意">
+              <div class="diagram-head">素材方向概览 <span>按 Spend 排名</span></div>
+              <div class="diagram-bars diagram-focus"><div><span>战斗方向</span><i style="width:90%"></i><b>54%</b></div><div><span>建造方向</span><i class="secondary" style="width:50%"></i><b>30%</b></div></div>
+              <p class="diagram-cue">↑ ① 点击方向，筛选代表素材</p>
+              <div class="diagram-record"><strong>代表素材 · 战斗方向</strong><p>素材 A ↗　素材 B ↗　复制名称 / ID</p><div class="diagram-controls"><span class="diagram-focus">查看全部素材</span></div></div>
+              <p class="diagram-cue">↑ ② 展开完整指标，不只看代表卡片</p>
+              <div class="diagram-controls"><span>素材大类 ▾</span><span>搜索素材名</span><span>自定义列</span></div>
+              <table class="diagram-table"><thead><tr><th>Material</th><th>Spend</th><th>ROI1</th></tr></thead><tbody><tr><td>素材 A ↗</td><td>$1,000</td><td>6.0%</td></tr><tr><td>素材 B ↗</td><td>$700</td><td>5.2%</td></tr></tbody></table>
+              <figcaption>简化界面 · 演示数字 · Promotion Tag 看方向量级，效果回到 Material 核验</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>先核对端别提示。</strong>选择目标端后读状态提示；若 DAP 未返回端别字段，此处显示全端素材，不写成单端结论。</li>
+              <li><strong>看方向消耗结构。</strong>在 Promotion Tag 概览识别头部方向；点击标签查看对应代表素材，记录它的 Spend 与份额。</li>
+              <li><strong>查看完整素材。</strong>点击“查看全部素材”，用名称搜索和素材大类筛选定位；按需要增加 ROI、留存等列，结合消耗规模比较具体素材。</li>
+              <li><strong>核验内容并记身份。</strong>打开可用的原素材或 DAP 详情链接，复制素材名称 / ID；把画面内容、投放表现与素材身份对应起来。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 方向承量是否依赖少数作品</h5><p><b>怎么分析：</b>先看 Tag 消耗份额，再进对应完整素材表按 Spend 排序。比较头部单条消耗与该方向总消耗，检查是否依赖一两条老素材；跨方向比较时点击“全部素材方向”。</p><p><b>形成什么结论：</b>区分“一个方向有多条承量作品”与“一个爆款支撑该方向”，为素材供给安排提供依据。</p></article><article class="analysis-card"><h5>02 · 放量素材的效果是否匹配量级</h5><p><b>怎么分析：</b>在同端、同周期、相近成熟度下比较 Spend、Spend WoW、ROI1 / ROI7 / ROI15 和留存。高消耗低回收素材应优先复盘；高回收但小消耗素材可列为继续测试候选。</p><p><b>形成什么结论：</b>输出具体素材名称 / ID 与量效组合，不将高消耗榜自动当作效果榜。</p></article><article class="analysis-card"><h5>03 · 把创意表达与转化链路对应</h5><p><b>怎么分析：</b>打开原素材，记下开场钩子、玩法、节奏和卖点；扩展列有值时查 CTR、CVR、首日付费率 / ARPPU。CTR 高但后续转化或回收偏弱，可核查内容承诺与用户体验是否匹配。</p><p><b>形成什么结论：</b>形成“哪条素材、哪个表达、在哪段指标表现强或弱、下一版改什么”的需求，因果仍需测试。</p></article><article class="analysis-card"><h5>04 · 区分首日优势与后续回收</h5><p><b>怎么分析：</b>结合 ROI1、ROI7 / ROI15、K7 / K15 看回收形态。两条素材 K7 相同，ROI7 仍可能相差很大；低首日分母也可能放大 K 值。新旧素材比较时先对齐窗口。</p><p><b>形成什么结论：</b>明确候选素材是早期回收较高、后续回收倍数较大，还是尚待成熟，帮助安排下一轮验证。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>从“看榜”走到“可执行复盘”</h4><ul><li>方向层写“谁在承量”，具体效果回到 Material 粒度。</li><li>代表素材只展示部分记录，不能代替全部素材表现。</li><li>看到 Tag mismatch、未分类或预览缺失时先核对，不凭名称猜测分类或内容。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：战斗方向消耗占比由 46% 升至 54%（+8pp）；完整表中素材 A 消耗 $1,000、ROI1 6%、ROI7 18%、K7 3.0x，素材 B 消耗 $700、ROI1 3%、ROI7 9%、K7 同为 3.0x。在同端同成熟窗口下，A 的绝对回收更高；不能因 K7 一样就认为表现一样。结合原素材确认 A 的开场钩子，再提出保留该钩子、替换中段玩法演示的变体测试。</p></div></div>
+          <p class="lesson-warning">注意：K7 / K15 或某窗口 ROI 显示“—”时，不填成 0；没有原素材地址的记录可能只能看封面或 DAP 详情。不同归因层级的 ROI 也不要直接互换。</p>
+        </details>
+
+        <details class="module-lesson" id="module-growth" open>
+          <summary><span class="lesson-number">07</span><div><h3>结构与跨渠道：看类型成长，补充创意线索</h3><p>回答：TT 哪种类型在承量、哪些是新素材贡献，其他渠道有什么可验证的方向？</p>
+          </div></summary>
+          <p class="lesson-route">点击路径：分游戏复盘 → 素材 → 向下找到“TT 素材结构变化与跨渠道亮点”</p>
+          <div class="lesson-data"><h4>能看到哪些数据</h4><table class="data-table"><thead><tr><th>页面位置 / 层级</th><th>能看到的数据</th><th>用来回答什么</th></tr></thead><tbody><tr><td>结构图与子类</td><td data-label="可见数据">本期 TT 素材大类消耗占比、较上期份额变化（pp）；明细里有子类构成，悬停子类标签可看消耗与素材数。</td><td data-label="主要用途">识别最大类型、份额上升 / 下降类型，以及大类内部主要子类。</td></tr><tr><td>量级与供给</td><td data-label="可见数据">Spend、安装量、Spend Share、Spend WoW、份额变化、素材数、素材数变化、新素材、新素材消耗占比、单素材平均消耗。</td><td data-label="主要用途">拆分类型成长是总量增长、结构迁移、新素材贡献还是现有素材继续承量。</td></tr><tr><td>效率核验</td><td data-label="可见数据">CPM、CTR、CVR、CPI、D1 / D7 LTV、R1 / R7 ROAS 及其较上期变化（pp）；次留 / 7留虽有列，当前 TT 类型汇总源尚无值，需去具体素材核验。</td><td data-label="主要用途">核对结构扩张是否伴随获客和回收改善，不只看份额或素材条数。</td></tr><tr><td>新素材定义与分母</td><td data-label="可见数据">本期首次消耗日期落在所选区间内的有消耗素材计为新素材；新素材消耗占比 = 该类型新素材消耗 / 该类型消耗。子类份额也以所属大类消耗为分母。</td><td data-label="主要用途">区分本期新起量和既有内容，避免把新上传数量当作新素材投放贡献，或把类内份额当全项目份额。</td></tr><tr><td>跨渠道代表榜</td><td data-label="可见数据">TT 消耗 Top 10；已返回的 Facebook / Google UAC 等渠道各自 Top 5。可看素材、大类 / 子类、首次消耗、Spend、安装、CPM、CTR、CVR、CPI、留存、R1 / R7。</td><td data-label="主要用途">查找类型成长背后的具体作品，补充跨渠道可借鉴的创意样本。</td></tr><tr><td>代表榜可选列</td><td data-label="可见数据">自定义列可补曝光、点击、CPC、R3 / R15 ROAS、Actual ROI 等，实际有值取决于各渠道数据返回；原素材地址存在时可打开。</td><td data-label="主要用途">按成本、转化和回收核验样本。榜单是按消耗选出的代表集合，不是跨渠道统一效果排名。</td></tr></tbody></table></div>
+          <div class="lesson-layout">
+            <figure class="lesson-figure" aria-label="素材类型变化与跨渠道排名示意">
+              <div class="diagram-head">TT 素材结构变化与跨渠道亮点</div>
+              <div class="diagram-metrics"><div><span>类型 A · 本期份额</span><b>52%</b></div><div><span>较上期份额变化</span><b>+12pp</b></div></div>
+              <table class="diagram-table"><thead><tr><th>类型</th><th>新素材</th><th>新素材消耗占比</th></tr></thead><tbody><tr class="focus-row"><td>类型 A</td><td>8 条</td><td>20%</td></tr></tbody></table>
+              <p class="diagram-cue">↑ ① 同时看份额、新素材与消耗贡献</p>
+              <div class="diagram-head" style="margin-top:14px">代表素材排名</div>
+              <div class="diagram-controls diagram-focus"><span class="picked">TikTok Top 10</span><span>Facebook Top 5</span><span>Google UAC Top 5</span></div>
+              <p class="diagram-cue">↑ ② 只在返回对应数据时显示该渠道页签</p>
+              <div class="diagram-record">代表素材 ↗<p>原素材可用时打开，记录钩子 / 玩法 / 表达方式</p></div>
+              <figcaption>简化界面 · 演示数字 · 类型成长统计 TT，其他渠道补充代表素材</figcaption>
+            </figure>
+            <ol class="lesson-steps">
+              <li><strong>先看 TT 结构图。</strong>本期类型占比回答“预算花在哪”；较上期份额变化回答“结构往哪里移动”，单位是 pp。</li>
+              <li><strong>回到成长明细。</strong>一起看 Spend、素材数、新素材、新素材消耗占比和单素材平均消耗，区分新内容起量与老素材继续承量。</li>
+              <li><strong>核验效率。</strong>对照可用的 R1 / R7、CPI、D1 / D7 LTV；类型表留存当前暂缺，去具体素材核验。份额变化和效率变化分别记录。</li>
+              <li><strong>切换代表素材渠道。</strong>TT 展示消耗前 10，已返回的其他渠道展示各自前 5。打开可用原素材，提炼可以搬到 TT 测试的具体创意元素。</li>
+            </ol>
+          </div>
+          <div class="lesson-analysis"><h4>可以做哪些分析</h4><div class="analysis-grid"><article class="analysis-card"><h5>01 · 类型是在增长，还是只在抢份额</h5><p><b>怎么分析：</b>一起看类型 Spend、Spend WoW 与份额变化。份额上升而绝对消耗下降，可能只是其他类型降得更多；Spend 与份额都升，才说明该类型在当前投放结构中扩张。</p><p><b>形成什么结论：</b>结论同时写金额、增幅与份额 pp，分开描述绝对增长和相对结构变化。</p></article><article class="analysis-card"><h5>02 · 新增供给有没有转成投放贡献</h5><p><b>怎么分析：</b>比较新素材条数、类内新素材消耗占比、单素材平均消耗与素材总数。新素材多但贡献低说明承量仍依赖旧内容；新素材少但贡献高时，到代表榜核对是否由少数作品拉动。</p><p><b>形成什么结论：</b>回答“是否有新内容在承量、贡献集中不集中”，据此提出补充变体或继续验证的需求。</p></article><article class="analysis-card"><h5>03 · 结构扩张有没有带来效率提升</h5><p><b>怎么分析：</b>对份额提升的类型横向核对 CPM → CTR / CVR → CPI → D1 / D7 LTV 与 R1 / R7。对照上期 ROAS 变化，区分扩量提效和扩量降效；窗口未齐时先限定结论。</p><p><b>形成什么结论：</b>为每类写“规模 / 结构 + 新素材贡献 + 获客效率 + 回收表现”，不生成一个综合成长分。</p></article><article class="analysis-card"><h5>04 · 跨渠道借鉴什么，怎么落成需求</h5><p><b>怎么分析：</b>切渠道代表榜，挑同类或同子类素材，看首次消耗与可用效果指标，再打开原片，提取钩子、镜头、卖点或玩法演示。其他渠道的效果不能直接视为 TT 的预期结果。</p><p><b>形成什么结论：</b>输出“参考渠道 + 素材身份 + 要借鉴的元素 + TT 测试版本 + 验证指标”，形成可以执行的创意需求。</p></article></div></div>
+          <div class="lesson-bottom"><div class="reading-note"><h4>怎样把观察变成下一轮需求</h4><ul><li>先写 TT 的量、结构和新素材贡献，再补其他渠道线索。</li><li>注明参考素材所属渠道；跨渠道高消耗只是测试线索，不代表在 TT 一定有效。</li><li>R1 / R7 汇总按 Spend 加权；不要自行平均各条素材的 ROI。</li></ul></div><div class="report-example"><h4>周报写法 · 示例</h4><p>演示：TT 类型 A 消耗从 $10,000 增至 $13,000（+30%），份额从 40% 升至 52%（+12pp）；新增有消耗素材 8 条，贡献该类型消耗 20%。R7 从 16% 升至 18%（+2pp，同成熟窗口）。可写“类型 A 扩量且观测效率改善，但 80% 消耗仍来自既有素材”。另参考 Facebook 同类 Top 素材的开场，制作 TT 变体验证其 CTR、CVR 和后续回收。</p></div></div>
+          <p class="lesson-warning">注意：上期数据缺失时不补算环比；其他渠道未返回时写明缺失，不能写成“该渠道没有好素材”。本模块不生成综合成长分。</p>
+        </details>
+        <div class="metric-library" id="metric-library"><h3>扩展指标怎么找、怎么选</h3><p class="data-note">适用于地区 Tier / Country 表与素材完整指标表的“自定义列”。以下是页面提供的通用扩展列目录；默认列见各模块清单。选中列后，只有源数据实际返回时才会显示数值；地区与素材的当前可用范围不同，具体见各模块清单。这是一份选列目录，不表示每个字段当前已接通。Camp 主表和跨渠道代表榜使用各自列集，不套用这份目录。</p><div class="metric-groups"><details open><summary>投放与流量 · 先看流量规模与购买价格</summary><p><b>可选字段：</b>返前消耗数、CPM、CPC、展示数、点击数、CTR、CVR、CR。</p><p><b>分析用途：</b>展示和点击描述流量规模；CPM、CPC 描述价格；CTR、CVR、CR 描述源报表对应转化环节。结合 CPI 判断成本压力出在哪一段，CR 与各类转化率的分母按 DAP 原字段口径核对。</p></details><details open><summary>转化与安装 · 看流量有没有转成目标行为</summary><p><b>可选字段：</b>转化数、转化成本、转化率、消耗数、全新安装数。</p><p><b>分析用途：</b>对照转化数、转化成本、全新安装，检查“流量增加但转化没跟上”或“安装成本变化”。消耗数、返前消耗数与页面 Spend 的含义须按源报表核对，不直接相加。</p></details><details open><summary>账号与留存 · 区分新用户获取和回流贡献</summary><p><b>可选字段：</b>全新创号数、回流账号数、账号次留率、回流账号次留率、账号7留率、回流账号7留率、账号次留成本、账号7留成本。</p><p><b>分析用途：</b>比较全新创号与回流账号的量级，再分别看对应留存与留存成本。用于识别成本低但留不住用户，或回流占比变化影响整体质量等线索。</p></details><details open><summary>付费与 ARPPU · 把回收变化拆成付费转化与付费价值</summary><p><b>可选字段：</b>首日新付费率、回流首日新付费率、7日新付费率、回流7日新付费率、新付费率、首日 ARPPU、回流首日新ARPPU、7日新ARPPU、回流7日新ARPPU、新ARPPU、回流新ARPPU、首日新付费成本、7日新付费成本、新付费成本。</p><p><b>分析用途：</b>首日 / 7日新付费率看付费转化，ARPPU 看付费用户平均贡献，付费成本看获得付费用户的代价；新用户与回流用户分开阅读，固定窗口对齐后比较。</p></details><details open><summary>ROI · 对齐回收窗口再比较</summary><p><b>可选字段：</b>Actual_ROI、ROI_最新、ROI_1、ROI_3、ROI_7。</p><p><b>分析用途：</b>ROI_1 / ROI_3 / ROI_7 是不同固定窗口；ROI_最新与 Actual_ROI 为源报表的其他回收口径，先核对时间范围与定义，不替代固定窗口 ROI；当前地区源将这两列映射到同一个来源字段，不能把两列当作独立验证。用于核验前述成本和质量变化是否体现到回收。</p></details></div><div class="analysis-chain"><h4>把多个模块串成一次分析：以“本周 CPI 上升”为例</h4><p><b>① 总览确定范围：</b>先记录哪个端的 Spend、Install、CPI 和 ROI 在变，区分成本问题与回收问题。</p><p><b>② 投放定位对象和日期：</b>找到高消耗异常 Camp，展开分日表，查 CPI、CPM 与付费指标的变化起点。</p><p><b>③ 地区检查结构与漏斗：</b>看高成本国家是否占用更多消耗，再用 CPM、CTR、CVR 和用户质量判断下一步检查方向。跨期结构对比需读取上期。</p><p><b>④ 素材核对具体内容：</b>找主要承量作品，查看可用流量与回收指标，打开原片核验表达；用素材类型表检查新旧素材贡献。</p><p><b>⑤ 写入洞察与行动：</b>汇总已确认的对象、数字和日期，列出尚待验证的原因，再写负责人、验证方式和观察日期。跨模块的同步变化是线索；如果页面没有对象级关联证据，继续核对 DAP，不能当作已证明的因果。</p></div></div>
+      </section>
+
+      <section class="section" id="actions">
+        <div class="section-head"><div><div class="section-kicker">写完再导出</div><h2>把业务背景与 Action 写进报告</h2></div><span class="tag orange">仅页面内存</span></div>
+        <div class="analysis-grid" style="margin:18px 0"><article class="analysis-card"><h5>系统 Insight 能带走什么</h5><p>自动归纳两端达标状态、本期与上期 ROI、已识别的未达标 Camp、Gap 和 Spend。用它作为报告骨架，随后补齐地区、素材和业务事件证据；系统不会替你证明具体原因。</p></article><article class="analysis-card"><h5>人工 Context 与 Action 补什么</h5><p>Context 记录活动、投放调整、素材及国家变化等背景；Action 记录对象、问题 / 判断、具体动作、备注 / 结果。写清“已核实事实 → 待验证解释 → 验证动作”，并在备注里标负责人和观察日期，让下周能回查结果。</p></article></div>
+        <ol class="action-steps"><li>在分游戏的“浏览方式”选择 <strong>洞察与行动</strong>，找到“业务 Context 与关键 Action”。</li><li>在背景框填写本周活动、预算变化、素材更换、数据修正等<strong>已核实信息</strong>。</li><li>点击 <strong>添加 Action</strong>，依次填写“对象、问题 / 判断、Action、备注 / 结果”。在备注里说明“已执行”还是“待验证”，并写负责人或观察日期。</li><li>切到 <strong>周报输出</strong>，检查背景和条目已进入预览，再复制或导出。</li></ol>
+        <div class="action-example" aria-label="Action 填写示例"><div><span>对象 · 示例</span><p>Android / 某 Campaign</p></div><div><span>问题 / 判断</span><p>本期消耗上升，ROI7 尚未回满</p></div><div><span>Action</span><p>核对成熟日表现后复评</p></div><div><span>备注 / 结果</span><p>待验证 · 负责人及观察日期</p></div></div>
+        <div class="notice orange"><strong>保存提醒</strong><span>Context 和 Action 没有自动保存到服务端。重载、离开页面或重新打开后可能丢失；历史存档不会恢复这些内容。先复制到正式文档或导出长图，再离开。</span></div>
+        <div class="notice blue"><strong>端别提醒</strong><span>页面的“全部 / iOS / Android”用于分析浏览；当前周报输出读取完整游戏数据，不按这个筛选生成单端报告。输出前核对正文端别；需要单端稿时，在目标文档中保留对应段落与证据。</span></div>
+        <div class="export-guide"><h3>输出方式怎么选</h3><div class="grid-3"><div class="copy-block"><h4>复制富文本周报</h4><p>粘贴到飞书后检查标题、证据表、图片和 Action。浏览器不支持富文本时可能只复制文字。</p></div><div class="copy-block"><h4>导出完整周报长图</h4><p>保存 PNG，适合保留本次发送版本。包含手填内容后再导出，保留带游戏与周期的文件名。</p></div><div class="copy-block"><h4>证据块“复制图片”</h4><p>只补发某张表时使用。图片复制可能受浏览器或安全上下文限制，失败时改用长图。</p></div></div></div>
+      </section>
+
+      <section class="section" id="exceptions">
+        <div class="section-head"><div><div class="section-kicker">06 · Troubleshooting</div><h2>遇到异常时怎么处理</h2></div><span class="tag red">不要直接引用半成品数据</span></div>
+        <div class="table-wrap"><table><thead><tr><th>现象</th><th>先判断</th><th>处理动作</th><th>周报怎么写</th></tr></thead><tbody>
+          <tr><td>页面显示正在补拉</td><td>是否出现“自动补拉”提示</td><td>等待当前请求结束；仍失败再点“重试”</td><td>不要把补拉中的数字当最终结论</td></tr>
+          <tr><td>日期与预期不一致</td><td>是否切到了“同周期对照”或旧周次</td><td>切回“周报口径（默认）”，重新选择周期并刷新</td><td>标题与证据表统一使用实际取数区间</td></tr>
+          <tr><td>数据模块为空或部分缺失</td><td>是“无数据”、部分加载，还是接口失败</td><td>先看页面提示；必要时重试当前模块，不要用空值补写</td><td>标记数据不完整，结论降级为“待确认”</td></tr>
+          <tr><td>复制后图片不完整</td><td>目标飞书 / 文档是否保留剪贴板图片</td><td>改用“导出完整周报长图”；证据块也可单独复制</td><td>优先发送 PNG，并保留原周报链接</td></tr>
+        </tbody></table></div>
+        <div class="notice red"><strong>停一下</strong><span>若核心周期或端别口径无法确认，先核对再输出；单个模块失败时标注缺失范围，并保留已核实的其他模块结论。</span></div>
+      </section>
+
+      <section class="section" id="checklist">
+        <div class="section-head"><div><div class="section-kicker">07 · Final check</div><h2>交付前一页检查清单</h2><p class="muted small">勾完后进度会自动更新；这份清单适合打印或截图给周会主持人。</p></div><button class="btn print-hide" onclick="resetChecklist()">重置</button></div>
+        <div class="progress-wrap"><div class="progress" aria-label="完成进度"><span id="progressBar"></span></div><strong id="progressText" aria-live="polite">0/10</strong></div>
+        <div class="check-grid">
+          <div class="check-item"><input type="checkbox" id="c1"><label for="c1">已确认游戏、周期与最终输出端别</label></div>
+          <div class="check-item"><input type="checkbox" id="c2"><label for="c2">已确认周报起止日期</label></div>
+          <div class="check-item"><input type="checkbox" id="c3"><label for="c3">正式周报使用“周报口径（默认）”</label></div>
+          <div class="check-item"><input type="checkbox" id="c4"><label for="c4">已核对 Android DAP 与 iOS SKAN 日期</label></div>
+          <div class="check-item"><input type="checkbox" id="c5"><label for="c5">已看总览、投放、地区、素材</label></div>
+          <div class="check-item"><input type="checkbox" id="c6"><label for="c6">每条重点结论有证据，且标明成熟度或估算口径</label></div>
+          <div class="check-item"><input type="checkbox" id="c7"><label for="c7">已区分“已记录 Action”和“建议关注项”</label></div>
+          <div class="check-item"><input type="checkbox" id="c8"><label for="c8">已生成周报并快速通读</label></div>
+          <div class="check-item"><input type="checkbox" id="c9"><label for="c9">已复制富文本或导出 PNG</label></div>
+          <div class="check-item"><input type="checkbox" id="c10"><label for="c10">已将正式稿另存到文档或本地 PNG</label></div>
+        </div>
+        <div class="notice green" style="color:#17693a;background:#edfdf2"><strong>使用建议</strong><span>这是个人核对清单。存在缺数时，在交付稿里写清缺失模块和影响；暂缓对应结论，其他证据完整的内容可先输出。</span></div>
+      </section>
+
+      <p class="footer">内容依据：本地 ua_workbench 的 WeeklyReview、周报各模块组件及 creativeMetricCatalog；K 值、新素材与占比定义核对后端 weekly_review，PLTV 对比核对 weekly_review_pltv；核对日期 2026-11-30。功能和按钮位置已对照本地源码，未验证线上部署版本。</p>
+    </main>
+  </div>
+</div>
+<script>
+  const buttons = [...document.querySelectorAll('.step-btn')];
+  const panels = [...document.querySelectorAll('.step-panel')];
+  function showStep(step) {
+    buttons.forEach((button) => {
+      const active = button.dataset.step === String(step);
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    panels.forEach((panel) => panel.classList.toggle('active', panel.dataset.panel === String(step)));
+  }
+  buttons.forEach((button) => button.addEventListener('click', () => showStep(button.dataset.step)));
+  const lessons = [...document.querySelectorAll('.module-lesson')];
+  document.querySelectorAll('[data-modules-open]').forEach((button) => {
+    button.addEventListener('click', () => {
+      lessons.forEach((lesson) => { lesson.open = button.dataset.modulesOpen === 'true'; });
+    });
+  });
+  document.querySelectorAll('.module-jumps a').forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target.matches('.module-lesson')) target.open = true;
+    });
+  });
+  const printableDetails = [...document.querySelectorAll('#modules details')];
+  let lessonPrintState = [];
+  window.addEventListener('beforeprint', () => {
+    lessonPrintState = printableDetails.map((detail) => detail.open);
+    printableDetails.forEach((detail) => { detail.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printableDetails.forEach((detail, index) => { detail.open = lessonPrintState[index] ?? true; });
+  });
+  const boxes = [...document.querySelectorAll('.check-item input')];
+  const bar = document.getElementById('progressBar');
+  const text = document.getElementById('progressText');
+  function updateProgress() {
+    const done = boxes.filter((box) => box.checked).length;
+    bar.style.width = `${done / boxes.length * 100}%`;
+    text.textContent = `${done}/${boxes.length}`;
+  }
+  boxes.forEach((box) => box.addEventListener('change', updateProgress));
+  function resetChecklist() { boxes.forEach((box) => { box.checked = false; }); updateProgress(); }
+  const tocLinks = [...document.querySelectorAll('.toc a')];
+  const sections = tocLinks.map((link) => document.querySelector(link.getAttribute('href')));
+  function updateActiveSection() {
+    const reached = sections.filter((section) => section && section.getBoundingClientRect().top <= window.innerHeight * 0.3);
+    const current = reached[reached.length - 1] || sections[0];
+    tocLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${current.id}`));
+  }
+  window.addEventListener('scroll', updateActiveSection, { passive: true });
+  window.addEventListener('resize', updateActiveSection);
+  updateActiveSection();
+</script>
+</body>
+</html>
